@@ -30,11 +30,34 @@ dialog{border:0;border-radius:20px;box-shadow:0 24px 80px #101f3755;padding:0;wi
 .planCheck{display:flex;align-items:center;gap:8px;color:#20569f;background:#eef5ff;border-radius:10px;padding:11px;font-size:14px;cursor:pointer}
 .planCheck input{width:18px;height:18px;accent-color:#2768d8;margin:0}
 #finishPlan{margin-top:12px}
+
+#mapBtn{margin-left:auto;display:flex;gap:5px;width:auto;padding:0 11px;background:var(--bluebg);color:#1858bb;font-size:14px;font-weight:700;border-color:#d8e6ff}
+#assetMap{width:min(96vw,920px);max-width:none;max-height:94dvh;background:#f1f5fb;border-radius:18px}
+.mapTop{background:white;position:sticky;top:0;z-index:1;padding:14px 14px 10px;border-bottom:1px solid #dce5ef}
+.mapTop .modalhead{margin-bottom:7px}
+#mapCount{color:#586b85;font-size:12px;margin-right:auto}
+.mapKey{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:12px;align-items:center;color:#64748b}
+.mapRed{color:#bc2637}.mapBlue{color:#135ac4}
+#mapGrid{padding:10px;columns:2;column-gap:9px}
+.mapGroup{display:inline-block;vertical-align:top;break-inside:avoid;background:white;width:100%;border:1px solid #dde5ef;border-radius:13px;overflow:hidden;margin:0 0 9px}
+.mapGroup h4{display:flex;align-items:center;gap:6px;padding:8px 9px;margin:0;background:#e4ebf6;color:#243e66;overflow-wrap:anywhere;font-size:14px}
+.mapGroup h4:before{content:"";flex:none;width:4px;height:14px;border-radius:3px;background:#6887b6}
+.mapGroup h4 small{margin-left:auto;color:#486080;font-size:11px;white-space:nowrap}
+.mapItem{display:block;width:100%;background:white;text-align:left;border:0;border-top:1px solid #ecf0f6;padding:8px 9px;color:var(--text);font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.mapItem:active{opacity:.72}
+.mapItem small{display:flex;align-items:center;gap:3px 6px;flex-wrap:wrap;color:#5e6e84;font-size:11px;margin-top:3px}
+.mapItem strong,.mapItem b,.mapKey b{font-weight:750}
+.mapItem.dueMap{background:#fff4f3;color:#b72335}
+.mapItem.planMap{background:#eff6ff;color:#1258bd}
+.mapItem.archMap{color:#6b798d;background:#f9fafc}
+.mapEmpty{column-span:all;padding:40px 10px;text-align:center;color:#536681}
+@media(min-width:640px){#mapGrid{columns:3;column-gap:12px;padding:14px}.mapItem{font-size:15px}}
+@media(max-width:355px){#mapBtn svg{display:none}.head h1{font-size:22px}#mapGrid{padding:6px;column-gap:6px}.mapItem{padding:7px;font-size:13px}}
 </style>
 </head>
 <body>
 <main class="app">
-<header class="head"><div><h1>我的会员资产</h1><div class="muted">储值 · 次数 · 有效期 · 城市</div></div><button id="settingsBtn" class="iconbtn" aria-label="设置与备份" title="设置与备份">⚙</button></header>
+<header class="head"><div><h1>我的会员资产</h1><div class="muted">储值 · 次数 · 有效期 · 城市</div></div><button type="button" id="mapBtn" class="iconbtn" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="6" height="8" rx="1.4"/><rect x="9" y="1" width="6" height="5" rx="1.4"/><rect x="1" y="11" width="6" height="4" rx="1.4"/><rect x="9" y="8" width="6" height="7" rx="1.4"/></svg>全景图</button><button id="settingsBtn" class="iconbtn" aria-label="设置与备份" title="设置与备份">⚙</button></header>
 <details class="overview" id="overview"><summary><span>资产总览</span><span class="overview-toggle"><span class="when-closed">展开 ▾</span><span class="when-open">收起 ▴</span></span></summary><section class="stats" aria-label="资产总览"><div class="stat"><div class="label">剩余储值</div><div class="value" id="totalMoney">¥0</div><div class="minor">不含次数卡</div></div><div class="stat"><div class="label">有效会员</div><div class="value" id="activeCount">0</div><div class="minor">张卡</div></div><div class="stat"><div class="label">需关注</div><div class="value" id="attentionCount">0</div><div class="minor">临期／过期／闲置</div></div></section></details>
 <div id="alerts" class="tip hidden" role="status"></div>
 <section id="plans" class="hidden" aria-labelledby="planTitle"><h2 id="planTitle">★ 近期想去　<span id="planCount"></span></h2><div id="planItems"></div></section>
@@ -63,12 +86,13 @@ dialog{border:0;border-radius:20px;box-shadow:0 24px 80px #101f3755;padding:0;wi
 </div><div class="modalactions"><button type="button" class="secondary" data-close="editor">取消</button><button class="primary" type="submit" id="saveCardBtn">保存会员卡</button></div></form></div></dialog>
 <dialog id="detail"><div class="modal"><div class="modalhead"><h3>会员详情</h3><button class="close" type="button" data-close="detail" aria-label="关闭">×</button></div><div id="detailBody"></div></div></dialog>
 <dialog id="consume"><div class="modal"><div class="modalhead"><h3 id="consumeTitle">记录消费</h3><button class="close" type="button" data-close="consume" aria-label="关闭">×</button></div><form id="consumeForm"><div class="summarybox" id="consumeSummary"></div><div class="formgrid"><div class="field"><label for="operation">操作类型</label><select id="operation"><option value="spend">消费扣减</option><option value="recharge">充值／增加次数</option><option value="adjust">余额校正</option></select></div><div class="field" id="operationValueField"><label for="opValue" id="opValueLabel">本次消费金额（元）</label><input id="opValue" type="number" min="0" max="999999999" step="0.01" required inputmode="decimal"></div><div class="field"><label for="opDate">操作日期</label><input id="opDate" type="date" required></div><div class="field"><label for="opNote">备注</label><input id="opNote" maxlength="120" placeholder="例如：洗衣2件"></div></div><label class="planCheck hidden" id="finishPlan"><input type="checkbox" id="clearPlan" checked>本次使用后移出「近期想去」</label><div class="modalactions"><button type="button" class="secondary" data-close="consume">取消</button><button type="submit" class="primary">确认记录</button></div></form></div></dialog>
+<dialog id="assetMap" aria-labelledby="mapTitle"><div><div class="mapTop"><div class="modalhead"><h3 id="mapTitle">会员资产全景图</h3><span id="mapCount"></span><button class="close" type="button" data-close="assetMap" aria-label="关闭全景图">×</button></div><div class="mapKey"><b class="mapRed" id="mapDue"></b><b class="mapBlue" id="mapPlan"></b></div></div><div id="mapGrid"></div></div></dialog>
 <dialog id="settings"><div class="modal"><div class="modalhead"><h3>设置与数据备份</h3><button class="close" type="button" data-close="settings" aria-label="关闭">×</button></div>
 <div class="notice">会员数据默认只在当前设备的当前网页存储环境中保存，不会上传 GitHub，也不会自动随 iCloud 同步。建议定期备份 JSON 文件到 iCloud Drive。<br>导入备份会<strong>覆盖当前全部会员及消费记录</strong>，请先导出现有数据。</div>
 <div class="settingactions"><button id="exportJson">↓ 导出完整备份</button><button id="importJson">↑ 导入备份恢复</button><button id="exportCsv">↓ 导出会员清单 CSV</button><button id="exportIcs">◷ 导出到期日历提醒</button></div>
 <input type="file" id="backupFile" accept=".json,application/json" hidden>
 <div class="sectionlabel rowbetween"><span>会员类别</span><button class="secondary" id="manageCategoriesBtn" type="button">管理类别</button></div><div class="hint">支持新增、重命名和删除未使用的类别；重命名会同步更新已有会员。</div><div class="sectionlabel">闲置判定标准</div><div class="field"><select id="idleDays"><option value="30">30 天未使用</option><option value="60">60 天未使用</option><option value="90">90 天未使用（推荐）</option><option value="120">120 天未使用</option><option value="180">180 天未使用</option></select></div>
-<div class="sectionlabel">版本更新</div><div class="version-row"><span class="muted" style="font-size:13px">当前版本 V1.4</span><button class="secondary" type="button" id="updateVersion">主动版本更新</button></div><div class="hint">重新加载原网址的最新程序，不清除本机会员数据。</div><div class="sectionlabel">说明</div><div class="notice">到期前30天列入「即将到期」，7天内升级为紧急。已到期卡片不会自动删除；归档卡片不计入首页资产。CSV 可用于查看清单，不包含完整历史；JSON 才是恢复用的完整备份。日历提醒需将导出的 .ics 文件导入系统日历后才会生效。</div>
+<div class="sectionlabel">版本更新</div><div class="version-row"><span class="muted" style="font-size:13px">当前版本 V1.5</span><button class="secondary" type="button" id="updateVersion">主动版本更新</button></div><div class="hint">重新加载原网址的最新程序，不清除本机会员数据。</div><div class="sectionlabel">说明</div><div class="notice">到期前30天列入「即将到期」，7天内升级为紧急。已到期卡片不会自动删除；归档卡片不计入首页资产。CSV 可用于查看清单，不包含完整历史；JSON 才是恢复用的完整备份。日历提醒需将导出的 .ics 文件导入系统日历后才会生效。</div>
 <div class="modalactions"><button type="button" class="primary" data-close="settings">完成</button></div></div></dialog>
 <dialog id="categoriesDialog"><div class="modal"><div class="modalhead"><h3>管理会员类别</h3><button class="close" type="button" data-close="categoriesDialog" aria-label="关闭">×</button></div>
 <div class="notice">新增的类别会出现在会员编辑和首页筛选中。重命名会同步更新已有会员；如果类别正在被会员使用，需先修改这些会员的类别才能删除。</div>
@@ -136,7 +160,7 @@ function getVisibleCards(){const city=$('cityFilter').value,cat=$('categoryFilte
 function updateSelect(sel,values,label){const prev=sel.value;sel.replaceChildren(new Option(label,''));values.forEach(v=>sel.add(new Option(v,v)));sel.value=[...sel.options].some(o=>o.value===prev)?prev:''}
 function upcomingCards(cards,flags){return cards.filter(c=>{const f=flags(c);return !c.archived&&!f.archived&&f.due&&!f.expired}).sort((a,b)=>flags(a).days-flags(b).days||a.shop.localeCompare(b.shop,'zh-CN'))}
 function dueCardLine(c){return [c.shop,c.category,TYPE_LABEL[c.type],cityKeys(c.cities).join(' / ')||'未设置城市'].filter(Boolean).join(' · ')}
-function render(){const all=state.cards.filter(c=>!c.archived);const active=all.filter(isActive);const attention=all.filter(c=>{const f=cardFlags(c);return f.expired||f.due||f.idle});$('totalMoney').textContent=cash(active.filter(c=>c.type==='money').reduce((a,c)=>a+c.balance,0));$('activeCount').textContent=active.length;$('attentionCount').textContent=attention.length;$('attentionCount').classList.toggle('danger',attention.length>0);const alert=$('alerts');alert.replaceChildren();if(attention.length){const exp=attention.filter(c=>cardFlags(c).expired).length,upcoming=upcomingCards(all,cardFlags),due=upcoming.length,idle=attention.filter(c=>cardFlags(c).idle&&!cardFlags(c).expired).length;const summary=document.createElement('div');summary.className='alert-summary';summary.textContent='提醒：'+[exp&&exp+'张已过期',due&&due+'张30天内到期',idle&&idle+'张长期未使用'].filter(Boolean).join(' · ')+'。点击下方状态筛选查看。';alert.append(summary);if(upcoming.length){const details=document.createElement('div');details.className='alert-details';for(const c of upcoming){const line=document.createElement('div');line.className='alert-detail';const days=cardFlags(c).days;line.textContent=dueCardLine(c)+' · '+(days===0?'今天到期':days+'天后到期');details.append(line)}alert.append(details)}alert.classList.remove('hidden')}else{alert.classList.add('hidden')}
+function render(){if($('assetMap').open)renderAssetMap();const all=state.cards.filter(c=>!c.archived);const active=all.filter(isActive);const attention=all.filter(c=>{const f=cardFlags(c);return f.expired||f.due||f.idle});$('totalMoney').textContent=cash(active.filter(c=>c.type==='money').reduce((a,c)=>a+c.balance,0));$('activeCount').textContent=active.length;$('attentionCount').textContent=attention.length;$('attentionCount').classList.toggle('danger',attention.length>0);const alert=$('alerts');alert.replaceChildren();if(attention.length){const exp=attention.filter(c=>cardFlags(c).expired).length,upcoming=upcomingCards(all,cardFlags),due=upcoming.length,idle=attention.filter(c=>cardFlags(c).idle&&!cardFlags(c).expired).length;const summary=document.createElement('div');summary.className='alert-summary';summary.textContent='提醒：'+[exp&&exp+'张已过期',due&&due+'张30天内到期',idle&&idle+'张长期未使用'].filter(Boolean).join(' · ')+'。点击下方状态筛选查看。';alert.append(summary);if(upcoming.length){const details=document.createElement('div');details.className='alert-details';for(const c of upcoming){const line=document.createElement('div');line.className='alert-detail';const days=cardFlags(c).days;line.textContent=dueCardLine(c)+' · '+(days===0?'今天到期':days+'天后到期');details.append(line)}alert.append(details)}alert.classList.remove('hidden')}else{alert.classList.add('hidden')}
 renderPlans(all);const cities=cityOptions(state.cards,$('cityFilter').value);updateSelect($('cityFilter'),cities,'全部城市');$('cityFilter').add(new Option('其他城市…','__custom_city__'));updateSelect($('categoryFilter'),state.settings.categories,'全部类别');const cards=getVisibleCards();$('shownCount').textContent='('+cards.length+'/'+state.cards.length+')';const list=$('cardList');list.replaceChildren();if(!cards.length){list.innerHTML=`<div class="empty"><div class="emptyicon">▤</div>${state.cards.length?'没有符合条件的会员卡，可以调整筛选条件。':'还没有会员卡。点击「＋ 新增会员」开始记录你的第一笔预付资产。'}</div>`;return}cards.forEach(c=>{const f=cardFlags(c),tags=[];if(f.archived)tags.push('<span class="tag">已归档</span>');else if(f.expired)tags.push('<span class="tag expired">已过期 '+Math.abs(f.days)+' 天</span>');else if(f.urgent)tags.push('<span class="tag urgent">'+(f.days===0?'今天到期':f.days+' 天后到期')+'</span>');else if(f.due)tags.push('<span class="tag due">'+f.days+' 天后到期</span>');else if(c.expiry)tags.push('<span class="tag good">有效</span>');if(f.idle&&!f.archived&&!f.expired)tags.push('<span class="tag due">长期未使用</span>');if(f.empty&&!f.archived)tags.push('<span class="tag">余额已用完</span>');const article=document.createElement('article');article.className='card';article.innerHTML=`<div class="cardtop"><div style="min-width:0"><div class="shop">${h(c.shop)}</div><div class="meta">${h(c.category)} · ${h(c.cities.join(' / '))}</div></div><div style="text-align:right;flex:none"><div class="balance">${h(fmt(c))}</div><div class="smallcaps">${TYPE_LABEL[c.type]}</div></div></div><div class="tags"><span class="tag">${h(c.phone||'未填手机号')}</span>${tags.join('')}</div><div class="detailrow"><span>有效期：${h(c.expiry||'长期有效 / 未设置')}</span><span>上次使用：${h(c.lastUsed||'暂无记录')}</span></div><div class="cardactions"><button type="button" class="actionprimary" data-action="consume" data-id="${h(c.id)}">${c.type==='period'?'记录使用':'消费 / 充值'}</button><button type="button" data-action="detail" data-id="${h(c.id)}">详情 / 编辑</button>${f.archived||f.expired?'':`<button type="button" data-action="plan" class="planBtn" data-id="${h(c.id)}" aria-pressed="${planned(c)}">${planned(c)?'★ 已标记':'☆ 近期想去'}</button>`}</div>`;list.append(article)})}
 
 function normalizeCategories(data){
@@ -206,6 +230,41 @@ async function importJson(ev){const f=ev.target.files?.[0];ev.target.value='';if
 async function init(){try{if(!('indexedDB'in window)||!('structuredClone'in window))throw Error('当前浏览器不支持所需的本地存储功能');db=await openDB();const saved=await getState();if(saved){if(!validData(saved))throw Error('现有数据结构异常，请先检查备份');normalizeCategories(saved);await putState(saved);state=saved}else await putState(state);$('idleDays').value=String(state.settings.idleDays||90);render()}catch(e){console.error(e);$('cardList').innerHTML='<div class="empty">本地数据库不可用，暂时无法安全保存会员数据。请使用 iPhone Safari 打开 HTTPS 网页，并确认没有禁用网站存储。<br><br>'+h(e.message)+'</div>';$('addBtn').disabled=true;alert('本地数据存储不可用。为防止信息丢失，已暂停添加功能。')}}
 function resetMembershipFilters(){filter='all';$('cityFilter').value='';$('categoryFilter').value='';$('query').value='';document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c.dataset.filter==='all'));render()}
 function restoreOverview(){const el=$('overview');try{el.open=localStorage.getItem(OVERVIEW_KEY)==='expanded'}catch{el.open=false}el.addEventListener('toggle',()=>{try{localStorage.setItem(OVERVIEW_KEY,el.open?'expanded':'collapsed')}catch{}})}
+
+function renderAssetMap(){
+ const groups=new Map(state.settings.categories.map(name=>[name,[]]))
+ let dueCount=0,planCount=0
+ for(const card of state.cards){
+  const group=String(card.category||'').trim()||'未分类'
+  if(!groups.has(group))groups.set(group,[])
+  const f=cardFlags(card),plan=planned(card),due=!!(f.expired||f.due)
+  if(due)dueCount++
+  if(plan)planCount++
+  const rank=f.archived?4:due?0:plan?1:2
+  const tag=f.archived?'已归档':f.expired?'已到期':f.due?(f.days===0?'今天到期':f.days+'天后到期'):''
+  groups.get(group).push({card,plan,due,rank,tag,days:f.days})
+ }
+ const sections=[...groups].filter(([,rows])=>rows.length)
+ $('mapCount').textContent=sections.length+' 类 · '+state.cards.length+' 张'
+ $('mapDue').textContent='已到期或30天内到期 '+dueCount
+ $('mapPlan').textContent='近期想去 '+planCount
+ const grid=$('mapGrid')
+ grid.innerHTML=sections.map(([name,rows])=>{
+  rows.sort((a,b)=>a.rank-b.rank||(a.due?a.days-b.days:0))
+  return '<section class="mapGroup"><h4>'+h(name)+'<small>'+rows.length+' 张</small></h4>'+rows.map(({card:c,due,plan,tag})=>{
+   const style=due?'dueMap':plan?'planMap':c.archived?'archMap':''
+   const title=due||plan?'<strong>'+h(c.shop)+'</strong>':h(c.shop)
+   return '<button type="button" class="mapItem '+style+'" data-map-id="'+h(c.id)+'">'+title+'<small><span>'+h(TYPE_LABEL[c.type]||c.type)+'</span>'+(due?'<b class="mapRed">'+tag+'</b>':tag)+(plan?'<b class="mapBlue">近期想去</b>':'')+'</small></button>'
+  }).join('')+'</section>'
+ }).join('')||'<div class="mapEmpty">暂无会员卡，添加后会按类别显示在这里。</div>'
+}
+$('mapBtn').onclick=()=>{renderAssetMap();openDialog('assetMap');$('assetMap').scrollTop=0}
+$('mapGrid').onclick=e=>{
+ const btn=e.target.closest('[data-map-id]')
+ if(!btn)return
+ const c=state.cards.find(x=>String(x.id)===btn.dataset.mapId)
+ if(c)showDetail(c.id)
+}
 restoreOverview();$('clearFilters').onclick=resetMembershipFilters;$('updateVersion').onclick=()=>{if(busy){toast('正在保存，请稍后再更新');return}const url=new URL(location.href);url.searchParams.set('_update',String(Date.now()));location.replace(url.href)};$('addCategoryForm').onsubmit=addCategory;$('manageCategoriesBtn').onclick=showCategories;$('editCategoriesInForm').onclick=showCategories;$('addBtn').onclick=()=>editCard();$('settingsBtn').onclick=()=>openDialog('settings');$('assetType').onchange=updateTypeUI;$('noExpiry').onchange=()=>{$('expiry').disabled=$('noExpiry').checked;if($('noExpiry').checked)$('expiry').value=''};$('cardForm').onsubmit=onCardSave;$('consumeForm').onsubmit=onConsume;$('operation').onchange=updateConsumeUI;$('query').oninput=render;$('cityFilter').onchange=()=>{const sel=$('cityFilter');if(sel.value==='__custom_city__'){const input=prompt('请输入需要筛选的城市，例如：西安','');const key=cityKeys(input);if(key.length!==1||key[0]==='__custom_city__'){sel.value='';render();return}if(![...sel.options].some(o=>o.value===key[0]))sel.add(new Option(key[0],key[0]));sel.value=key[0]}render()};$('categoryFilter').onchange=render;document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c===b));render()});$('cardList').onclick=cardClick;$('planItems').onclick=cardClick;document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeDialog(b.dataset.close));$('exportJson').onclick=exportJson;$('importJson').onclick=()=>$('backupFile').click();$('backupFile').onchange=importJson;$('exportCsv').onclick=exportCsv;$('exportIcs').onclick=exportIcs;$('idleDays').onchange=async e=>{const n=Number(e.target.value);const ok=await commit(s=>{s.settings.idleDays=n});if(ok)toast('闲置标准已更新')};for(const dia of document.querySelectorAll('dialog'))dia.addEventListener('click',e=>{if(e.target===dia)dia.close()});init();
 </script>
 </body>
