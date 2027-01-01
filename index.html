@@ -32,27 +32,35 @@ dialog{border:0;border-radius:20px;box-shadow:0 24px 80px #101f3755;padding:0;wi
 #finishPlan{margin-top:12px}
 
 #mapBtn{margin-left:auto;display:flex;gap:5px;width:auto;padding:0 11px;background:var(--bluebg);color:#1858bb;font-size:14px;font-weight:700;border-color:#d8e6ff}
-#assetMap{width:min(96vw,920px);max-width:none;max-height:94dvh;background:#f1f5fb;border-radius:18px}
-.mapTop{background:white;position:sticky;top:0;z-index:1;padding:14px 14px 10px;border-bottom:1px solid #dce5ef}
-.mapTop .modalhead{margin-bottom:7px}
+#assetMap{width:min(calc(100vw - 8px - env(safe-area-inset-left) - env(safe-area-inset-right)),920px);max-width:none;max-height:calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom));margin:auto;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);background:#f1f5fb;border-radius:18px}
+.mapTop{background:white;position:sticky;top:0;z-index:1;padding:9px 10px 7px;border-bottom:1px solid #dce5ef}
+.mapTop .modalhead{margin-bottom:3px}.mapTop .modalhead h3{font-size:17px}
 #mapCount{color:#586b85;font-size:12px;margin-right:auto}
-.mapKey{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:12px;align-items:center;color:#64748b}
+.mapKey{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:11px;align-items:center;color:#64748b}
 .mapRed{color:#bc2637}.mapBlue{color:#135ac4}
-#mapGrid{padding:10px;columns:2;column-gap:9px}
-.mapGroup{display:inline-block;vertical-align:top;break-inside:avoid;background:white;width:100%;border:1px solid #dde5ef;border-radius:13px;overflow:hidden;margin:0 0 9px}
-.mapGroup h4{display:flex;align-items:center;gap:6px;padding:8px 9px;margin:0;background:#e4ebf6;color:#243e66;overflow-wrap:anywhere;font-size:14px}
+#mapGrid{padding:6px;--map-cols:2}
+.mapActive{columns:var(--map-cols);column-gap:6px;line-height:0}
+.mapArchive{display:grid;grid-template-columns:repeat(var(--map-cols),minmax(0,1fr));gap:1px;background:#e1e7ee}
+.mapGroup.mapPast h4{background:#e7ebf1;color:#53637a}
+.mapGroup.mapPast h4:before{background:#8995a8}
+.mapLine{display:flex;align-items:baseline;justify-content:space-between;gap:4px}
+.mapLine>span,.mapLine>strong{min-width:0}
+.mapCity{flex:0 0 auto;max-width:43%;text-align:right;color:#52647a;font-size:10.5px;font-weight:500;line-height:1.25}
+
+.mapGroup{display:inline-block;vertical-align:top;break-inside:avoid;line-height:1.3;background:white;width:100%;border:1px solid #dde5ef;border-radius:13px;overflow:hidden;margin:0 0 6px}
+.mapGroup h4{display:flex;align-items:center;gap:5px;padding:6px 7px;margin:0;background:#e4ebf6;color:#243e66;overflow-wrap:anywhere;font-size:13px}
 .mapGroup h4:before{content:"";flex:none;width:4px;height:14px;border-radius:3px;background:#6887b6}
 .mapGroup h4 small{margin-left:auto;color:#486080;font-size:11px;white-space:nowrap}
-.mapItem{display:block;width:100%;background:white;text-align:left;border:0;border-top:1px solid #ecf0f6;padding:8px 9px;color:var(--text);font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.mapItem{display:block;width:100%;background:white;text-align:left;border:0;border-top:1px solid #ecf0f6;padding:5px 7px;min-height:42px;color:var(--text);font-size:13px;line-height:1.25;overflow-wrap:anywhere}
 .mapItem:active{opacity:.72}
-.mapItem small{display:flex;align-items:center;gap:3px 6px;flex-wrap:wrap;color:#5e6e84;font-size:11px;margin-top:3px}
+.mapItem small{display:flex;align-items:center;gap:3px 6px;flex-wrap:wrap;color:#5e6e84;font-size:10.5px;margin-top:2px}
 .mapItem strong,.mapItem b,.mapKey b{font-weight:750}
 .mapItem.dueMap{background:#fff4f3;color:#b72335}
 .mapItem.planMap{background:#eff6ff;color:#1258bd}
 .mapItem.archMap{color:#6b798d;background:#f9fafc}
 .mapEmpty{column-span:all;padding:40px 10px;text-align:center;color:#536681}
-@media(min-width:640px){#mapGrid{columns:3;column-gap:12px;padding:14px}.mapItem{font-size:15px}}
-@media(max-width:355px){#mapBtn svg{display:none}.head h1{font-size:22px}#mapGrid{padding:6px;column-gap:6px}.mapItem{padding:7px;font-size:13px}}
+@media(min-width:640px){#mapGrid{--map-cols:3;padding:10px}.mapItem{font-size:14px}}
+@media(max-width:355px){#mapBtn svg{display:none}.head h1{font-size:22px}#mapGrid{padding:4px}.mapItem{padding:5px;font-size:12px}.mapTop .modalhead h3{font-size:15px}}
 </style>
 </head>
 <body>
@@ -92,7 +100,7 @@ dialog{border:0;border-radius:20px;box-shadow:0 24px 80px #101f3755;padding:0;wi
 <div class="settingactions"><button id="exportJson">↓ 导出完整备份</button><button id="importJson">↑ 导入备份恢复</button><button id="exportCsv">↓ 导出会员清单 CSV</button><button id="exportIcs">◷ 导出到期日历提醒</button></div>
 <input type="file" id="backupFile" accept=".json,application/json" hidden>
 <div class="sectionlabel rowbetween"><span>会员类别</span><button class="secondary" id="manageCategoriesBtn" type="button">管理类别</button></div><div class="hint">支持新增、重命名和删除未使用的类别；重命名会同步更新已有会员。</div><div class="sectionlabel">闲置判定标准</div><div class="field"><select id="idleDays"><option value="30">30 天未使用</option><option value="60">60 天未使用</option><option value="90">90 天未使用（推荐）</option><option value="120">120 天未使用</option><option value="180">180 天未使用</option></select></div>
-<div class="sectionlabel">版本更新</div><div class="version-row"><span class="muted" style="font-size:13px">当前版本 V1.5</span><button class="secondary" type="button" id="updateVersion">主动版本更新</button></div><div class="hint">重新加载原网址的最新程序，不清除本机会员数据。</div><div class="sectionlabel">说明</div><div class="notice">到期前30天列入「即将到期」，7天内升级为紧急。已到期卡片不会自动删除；归档卡片不计入首页资产。CSV 可用于查看清单，不包含完整历史；JSON 才是恢复用的完整备份。日历提醒需将导出的 .ics 文件导入系统日历后才会生效。</div>
+<div class="sectionlabel">版本更新</div><div class="version-row"><span class="muted" style="font-size:13px">当前版本 V1.5.1</span><button class="secondary" type="button" id="updateVersion">主动版本更新</button></div><div class="hint">重新加载原网址的最新程序，不清除本机会员数据。</div><div class="sectionlabel">说明</div><div class="notice">到期前30天列入「即将到期」，7天内升级为紧急。已到期卡片不会自动删除；归档卡片不计入首页资产。CSV 可用于查看清单，不包含完整历史；JSON 才是恢复用的完整备份。日历提醒需将导出的 .ics 文件导入系统日历后才会生效。</div>
 <div class="modalactions"><button type="button" class="primary" data-close="settings">完成</button></div></div></dialog>
 <dialog id="categoriesDialog"><div class="modal"><div class="modalhead"><h3>管理会员类别</h3><button class="close" type="button" data-close="categoriesDialog" aria-label="关闭">×</button></div>
 <div class="notice">新增的类别会出现在会员编辑和首页筛选中。重命名会同步更新已有会员；如果类别正在被会员使用，需先修改这些会员的类别才能删除。</div>
@@ -233,15 +241,17 @@ function restoreOverview(){const el=$('overview');try{el.open=localStorage.getIt
 
 function renderAssetMap(){
  const groups=new Map(state.settings.categories.map(name=>[name,[]]))
+ const archive=[]
  let dueCount=0,planCount=0
  for(const card of state.cards){
   const group=String(card.category||'').trim()||'未分类'
+  if(card.archived){archive.push({card,group});continue}
   if(!groups.has(group))groups.set(group,[])
   const f=cardFlags(card),plan=planned(card),due=!!(f.expired||f.due)
   if(due)dueCount++
   if(plan)planCount++
-  const rank=f.archived?4:due?0:plan?1:2
-  const tag=f.archived?'已归档':f.expired?'已到期':f.due?(f.days===0?'今天到期':f.days+'天后到期'):''
+  const rank=due?0:plan?1:2
+  const tag=f.expired?'已到期':f.due?(f.days===0?'今天到期':f.days+'天后到期'):''
   groups.get(group).push({card,plan,due,rank,tag,days:f.days})
  }
  const sections=[...groups].filter(([,rows])=>rows.length)
@@ -249,14 +259,21 @@ function renderAssetMap(){
  $('mapDue').textContent='已到期或30天内到期 '+dueCount
  $('mapPlan').textContent='近期想去 '+planCount
  const grid=$('mapGrid')
- grid.innerHTML=sections.map(([name,rows])=>{
+ const activeHTML=sections.map(([name,rows])=>{
   rows.sort((a,b)=>a.rank-b.rank||(a.due?a.days-b.days:0))
-  return '<section class="mapGroup"><h4>'+h(name)+'<small>'+rows.length+' 张</small></h4>'+rows.map(({card:c,due,plan,tag})=>{
+  return '<section class="mapGroup"><h4>'+h(name)+'<small>'+rows.length+' 张</small></h4>'+rows.map(mapCardHTML).join('')+'</section>'
+ }).join('')
+ const past=archive.length?'<section class="mapGroup mapPast"><h4>已归档<small>'+archive.length+' 张</small></h4><div class="mapArchive">'+archive.map(mapCardHTML).join('')+'</div></section>':''
+ grid.innerHTML=(activeHTML?'<div class="mapActive">'+activeHTML+'</div>':'')+past||'<div class="mapEmpty">暂无会员卡，添加后会按类别显示在这里。</div>'
+}
+function mapCardHTML({card:c,due,plan,tag,group}){
    const style=due?'dueMap':plan?'planMap':c.archived?'archMap':''
-   const title=due||plan?'<strong>'+h(c.shop)+'</strong>':h(c.shop)
-   return '<button type="button" class="mapItem '+style+'" data-map-id="'+h(c.id)+'">'+title+'<small><span>'+h(TYPE_LABEL[c.type]||c.type)+'</span>'+(due?'<b class="mapRed">'+tag+'</b>':tag)+(plan?'<b class="mapBlue">近期想去</b>':'')+'</small></button>'
-  }).join('')+'</section>'
- }).join('')||'<div class="mapEmpty">暂无会员卡，添加后会按类别显示在这里。</div>'
+   const title=due||plan?'<strong>'+h(c.shop)+'</strong>':'<span>'+h(c.shop)+'</span>'
+   const keys=cityKeys(c.cities)
+   const cities=keys.includes('全国')?'':keys.join('、')
+   const city=cities?'<span class="mapCity">'+h(cities)+'</span>':''
+   return '<button type="button" class="mapItem '+style+'" data-map-id="'+h(c.id)+'"><span class="mapLine">'+title+city+'</span><small><span>'+h(TYPE_LABEL[c.type]||c.type)+'</span>'+(due?'<b class="mapRed">'+tag+'</b>':c.archived?'<span>'+h(group)+'</span>':'')+(plan?'<b class="mapBlue">近期想去</b>':'')+'</small></button>'
+
 }
 $('mapBtn').onclick=()=>{renderAssetMap();openDialog('assetMap');$('assetMap').scrollTop=0}
 $('mapGrid').onclick=e=>{
