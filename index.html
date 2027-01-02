@@ -61,6 +61,55 @@ dialog{border:0;border-radius:20px;box-shadow:0 24px 80px #101f3755;padding:0;wi
 .mapEmpty{column-span:all;padding:40px 10px;text-align:center;color:#536681}
 @media(min-width:640px){#mapGrid{--map-cols:3;padding:10px}.mapItem{font-size:14px}}
 @media(max-width:355px){#mapBtn svg{display:none}.head h1{font-size:22px}#mapGrid{padding:4px}.mapItem{padding:5px;font-size:12px}.mapTop .modalhead h3{font-size:15px}}
+/* V1.5.2: 彩色资产全景图，仅影响此弹窗 */
+#assetMap{background:radial-gradient(ellipse at top left,#e1e8ff 0,transparent 52%),radial-gradient(ellipse at bottom right,#f8ddec 0,transparent 48%),#f1f3fa;box-shadow:0 24px 80px #17214d77}
+#assetMap::backdrop{background:#161f3caa}
+#assetMap .mapTop{background:radial-gradient(ellipse at 94% 0%,#845be5 0,transparent 57%),linear-gradient(115deg,#182d67,#344bad 65%,#5940b5);color:#fff;padding:9px 9px 8px;border-bottom:0;box-shadow:0 4px 12px #23366d22}
+#assetMap .modalhead{gap:5px;margin-bottom:5px}
+#assetMap .modalhead h3{font-size:16px;letter-spacing:.2px;font-weight:800}
+#assetMap #mapCount{color:#e7eaff;background:#ffffff22;border:1px solid #ffffff3d;border-radius:20px;padding:2px 6px;font-size:10.5px;font-weight:650;white-space:nowrap;margin-left:auto;margin-right:0}
+#assetMap .close{color:#fff;background:#ffffff26;border:1px solid #ffffff38;flex:none;width:29px;height:29px;border-radius:10px}
+#assetMap .mapKey{gap:5px;font-size:10.5px}
+#assetMap .mapKey b{display:inline-flex;align-items:center;gap:4px;background:#fff;border-radius:20px;padding:3px 7px;line-height:1.25}
+#assetMap .mapKey b::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+#assetMap .mapKey .mapRed{color:#b42338;background:#ffedf1}
+#assetMap .mapKey .mapBlue{color:#174daf;background:#eef4ff}
+#assetMap #mapGrid{padding:6px}
+#assetMap .mapGroup{--map-ink:#4338a4;--map-c1:#5140b5;--map-c2:#7056ce;--map-tint:#f0edff;--map-border:#dcd5fa;border-color:var(--map-border);background:var(--map-tint);border-radius:12px;box-shadow:0 2px 6px #25366715}
+#assetMap .mapGroup[data-tone="0"]{--map-ink:#96326a;--map-c1:#9d326b;--map-c2:#b64f92;--map-tint:#fff1f8;--map-border:#efcbe1}
+#assetMap .mapGroup[data-tone="1"]{--map-ink:#176f62;--map-c1:#087463;--map-c2:#0f8070;--map-tint:#e7f9f4;--map-border:#b9e9dd}
+#assetMap .mapGroup[data-tone="2"]{--map-ink:#6440b2;--map-c1:#6440b2;--map-c2:#8154cf;--map-tint:#f4efff;--map-border:#ded1fa}
+#assetMap .mapGroup[data-tone="3"]{--map-ink:#1f5fa5;--map-c1:#1b5ba8;--map-c2:#236fb1;--map-tint:#edf6ff;--map-border:#c1def7}
+#assetMap .mapGroup[data-tone="4"]{--map-ink:#9b4819;--map-c1:#a34817;--map-c2:#ad5819;--map-tint:#fff3e5;--map-border:#f2d4ad}
+#assetMap .mapGroup[data-tone="5"]{--map-ink:#a33e55;--map-c1:#ab3857;--map-c2:#b54860;--map-tint:#fff0f0;--map-border:#f2cbd0}
+#assetMap .mapGroup[data-tone="6"]{--map-ink:#4b731e;--map-c1:#52751b;--map-c2:#527d20;--map-tint:#f2f8e6;--map-border:#d5e8b8}
+#assetMap .mapGroup[data-tone="7"]{--map-ink:#3750a3;--map-c1:#3e50a9;--map-c2:#5870cb;--map-tint:#eef1ff;--map-border:#ccd6fa}
+#assetMap .mapGroup[data-tone="8"]{--map-ink:#166e82;--map-c1:#12697e;--map-c2:#1d778c;--map-tint:#e5f7fc;--map-border:#bde5ee}
+#assetMap .mapGroup[data-tone="9"]{--map-ink:#805c17;--map-c1:#825b14;--map-c2:#8b6817;--map-tint:#fff7df;--map-border:#ebddaf}
+#assetMap .mapGroup h4{background:linear-gradient(120deg,var(--map-c1),var(--map-c2));color:#fff;padding:5px 7px;font-size:13px;line-height:1.35;gap:5px;font-weight:800}
+#assetMap .mapGroup h4::before{width:7px;height:7px;border-radius:2px;background:#ffffffd9;transform:rotate(45deg)}
+#assetMap .mapGroup h4 small{color:#fff;background:#0002;border:1px solid #ffffff44;border-radius:20px;padding:1px 5px;font-size:10px;font-weight:650}
+#assetMap .mapItem{background:var(--map-tint);border-top:1px solid var(--map-border);color:#24324b;padding:5px 7px;min-height:42px}
+#assetMap .mapItem:first-of-type{border-top:0}
+#assetMap .mapLine>span:first-child{font-weight:650}
+#assetMap .mapItem small{color:var(--map-ink);font-size:10.5px;gap:2px 4px}
+#assetMap .mapCity{font-size:10px;color:#4f6076;font-weight:550;overflow-wrap:anywhere}
+#assetMap .mapItem small>span:first-child{font-weight:600}
+#assetMap .mapItem:focus-visible{outline:2px solid var(--map-ink);outline-offset:-3px}
+#assetMap .mapItem.dueMap{background:#fff0f2;color:#a51f37;box-shadow:inset 3px 0 #d33858}
+#assetMap .mapItem.planMap{background:#eaf2ff;color:#174daf;box-shadow:inset 3px 0 #286add}
+#assetMap .mapItem.dueMap small,#assetMap .mapItem.planMap small{color:#4f6076}
+#assetMap .mapItem small b{display:inline-block;padding:1px 4px;border-radius:4px;line-height:1.18}
+#assetMap .mapItem .mapRed{background:#fbd4dd;color:#a51f37}
+#assetMap .mapItem .mapBlue{background:#d3e4ff;color:#174daf}
+#assetMap .mapItem.dueMap strong,#assetMap .mapItem.planMap strong{font-weight:800}
+#assetMap .mapGroup.mapPast{--map-ink:#596b82;--map-c1:#56677d;--map-c2:#65758b;--map-tint:#f5f6fa;--map-border:#dae0e9}
+#assetMap .mapArchive{background:#e0e5ed}
+#assetMap .mapGroup.mapPast h4::before{background:#e6ebf2}
+#assetMap .mapItem.archMap{background:#f5f6fa;color:#56677d}
+#assetMap .mapItem.archMap .mapLine>span:first-child{font-weight:500}
+@media(max-width:355px){#assetMap .modalhead h3{font-size:14px}#assetMap #mapCount{font-size:10px;padding:2px 4px}#assetMap .mapItem{padding:5px;font-size:12px}#assetMap #mapGrid{padding:4px}}
+@media(min-width:640px){#assetMap #mapGrid{padding:9px}}
 </style>
 </head>
 <body>
@@ -100,7 +149,7 @@ dialog{border:0;border-radius:20px;box-shadow:0 24px 80px #101f3755;padding:0;wi
 <div class="settingactions"><button id="exportJson">↓ 导出完整备份</button><button id="importJson">↑ 导入备份恢复</button><button id="exportCsv">↓ 导出会员清单 CSV</button><button id="exportIcs">◷ 导出到期日历提醒</button></div>
 <input type="file" id="backupFile" accept=".json,application/json" hidden>
 <div class="sectionlabel rowbetween"><span>会员类别</span><button class="secondary" id="manageCategoriesBtn" type="button">管理类别</button></div><div class="hint">支持新增、重命名和删除未使用的类别；重命名会同步更新已有会员。</div><div class="sectionlabel">闲置判定标准</div><div class="field"><select id="idleDays"><option value="30">30 天未使用</option><option value="60">60 天未使用</option><option value="90">90 天未使用（推荐）</option><option value="120">120 天未使用</option><option value="180">180 天未使用</option></select></div>
-<div class="sectionlabel">版本更新</div><div class="version-row"><span class="muted" style="font-size:13px">当前版本 V1.5.1</span><button class="secondary" type="button" id="updateVersion">主动版本更新</button></div><div class="hint">重新加载原网址的最新程序，不清除本机会员数据。</div><div class="sectionlabel">说明</div><div class="notice">到期前30天列入「即将到期」，7天内升级为紧急。已到期卡片不会自动删除；归档卡片不计入首页资产。CSV 可用于查看清单，不包含完整历史；JSON 才是恢复用的完整备份。日历提醒需将导出的 .ics 文件导入系统日历后才会生效。</div>
+<div class="sectionlabel">版本更新</div><div class="version-row"><span class="muted" style="font-size:13px">当前版本 V1.5.2</span><button class="secondary" type="button" id="updateVersion">主动版本更新</button></div><div class="hint">重新加载原网址的最新程序，不清除本机会员数据。</div><div class="sectionlabel">说明</div><div class="notice">到期前30天列入「即将到期」，7天内升级为紧急。已到期卡片不会自动删除；归档卡片不计入首页资产。CSV 可用于查看清单，不包含完整历史；JSON 才是恢复用的完整备份。日历提醒需将导出的 .ics 文件导入系统日历后才会生效。</div>
 <div class="modalactions"><button type="button" class="primary" data-close="settings">完成</button></div></div></dialog>
 <dialog id="categoriesDialog"><div class="modal"><div class="modalhead"><h3>管理会员类别</h3><button class="close" type="button" data-close="categoriesDialog" aria-label="关闭">×</button></div>
 <div class="notice">新增的类别会出现在会员编辑和首页筛选中。重命名会同步更新已有会员；如果类别正在被会员使用，需先修改这些会员的类别才能删除。</div>
@@ -261,7 +310,8 @@ function renderAssetMap(){
  const grid=$('mapGrid')
  const activeHTML=sections.map(([name,rows])=>{
   rows.sort((a,b)=>a.rank-b.rank||(a.due?a.days-b.days:0))
-  return '<section class="mapGroup"><h4>'+h(name)+'<small>'+rows.length+' 张</small></h4>'+rows.map(mapCardHTML).join('')+'</section>'
+  const tone=[...groups.keys()].indexOf(name)%10
+  return '<section class="mapGroup" data-tone="'+tone+'"><h4>'+h(name)+'<small>'+rows.length+' 张</small></h4>'+rows.map(mapCardHTML).join('')+'</section>'
  }).join('')
  const past=archive.length?'<section class="mapGroup mapPast"><h4>已归档<small>'+archive.length+' 张</small></h4><div class="mapArchive">'+archive.map(mapCardHTML).join('')+'</div></section>':''
  grid.innerHTML=(activeHTML?'<div class="mapActive">'+activeHTML+'</div>':'')+past||'<div class="mapEmpty">暂无会员卡，添加后会按类别显示在这里。</div>'
